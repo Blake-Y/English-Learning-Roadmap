@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Silent Drive – English Learning System</title>
+<style>
+body {
+  font-family: "Noto Sans Myanmar", sans-serif;
+  background: #f5f7fa;
+  padding: 20px;
+}
+.container {
+  max-width: 650px;
+  margin: auto;
+  background: #ffffff;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+}
+h1 {
+  text-align: center;
+}
+label {
+  display: block;
+  margin-top: 15px;
+  font-weight: bold;
+}
+input, select, button {
+  width: 100%;
+  padding: 10px;
+  margin-top: 8px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+.checkbox-group label {
+  font-weight: normal;
+}
+button {
+  background: #111;
+  color: #fff;
+  margin-top: 20px;
+  cursor: pointer;
+}
+.output {
+  margin-top: 25px;
+  background: #f0f3f8;
+  padding: 20px;
+  border-radius: 8px;
+  white-space: pre-line;
+}
+.copy {
+  background: #444;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>Silent Drive</h1>
+<p style="text-align:center;">မင်းဘဝနဲ့ ကိုက်ညီအောင် English ကို စနစ်တကျတည်ဆောက်မယ်</p>
+
+<label>နာမည် (optional)</label>
+<input id="name" placeholder="မင်းနာမည်">
+
+<label>English Level</label>
+<select id="level">
+  <option value="A1">A1 (Beginner)</option>
+  <option value="A2">A2 (Elementary)</option>
+  <option value="B1">B1 (Intermediate)</option>
+  <option value="B2">B2 (Upper)</option>
+</select>
+
+<label>နေ့စဉ် လေ့လာချိန်</label>
+<select id="hours">
+  <option value="1">1 နာရီ</option>
+  <option value="2">2 နာရီ</option>
+  <option value="3">3 နာရီ</option>
+  <option value="4">4 နာရီ</option>
+</select>
+
+<label>မင်း English ကို ဘာအတွက်လိုတာလဲ?</label>
+<select id="goal">
+  <option value="job">Job</option>
+  <option value="abroad">Abroad</option>
+  <option value="confidence">Confidence</option>
+  <option value="business">Business</option>
+  <option value="growth">Self-growth</option>
+</select>
+
+<label>အခက်ဆုံးအရာတွေ (ရွေးလို့ရ)</label>
+<div class="checkbox-group">
+  <label><input type="checkbox" value="speaking"> Speaking</label>
+  <label><input type="checkbox" value="listening"> Listening</label>
+  <label><input type="checkbox" value="grammar"> Grammar</label>
+  <label><input type="checkbox" value="vocab"> Vocabulary</label>
+  <label><input type="checkbox" value="confidence"> Confidence</label>
+</div>
+
+<label>မင်းကြိုက်တဲ့ လေ့လာပုံစံ</label>
+<select id="style">
+  <option value="video">Video</option>
+  <option value="reading">Reading</option>
+  <option value="practice">Practice</option>
+  <option value="short">Short & Simple</option>
+</select>
+
+<button onclick="generatePlan()">My Silent Plan</button>
+<button class="copy" onclick="copyLink()">Copy Personalized Link</button>
+
+<div class="output" id="output"></div>
+</div>
+
+<hr>
+<h3>🤖 English AI Helper</h3>
+<input id="userInput" placeholder="မေးချင်တာရေးပါ..." />
+<button onclick="askBot()">Ask</button>
+<div id="botReply" class="small"></div>
+
+
+<script>
+function generatePlan(){
+  const name = document.getElementById("name").value;
+  const level = document.getElementById("level").value;
+  const hours = document.getElementById("hours").value;
+  const goal = document.getElementById("goal").value;
+  const style = document.getElementById("style").value;
+
+  const weaknesses = [...document.querySelectorAll('input[type=checkbox]:checked')]
+                     .map(cb => cb.value);
+
+  let focus = ["Listening","Speaking","Grammar","Vocabulary"];
+
+  if(goal === "job" || goal === "confidence"){
+    focus = ["Speaking","Listening","Grammar","Vocabulary"];
+  }
+  if(weaknesses.includes("grammar")){
+    focus.unshift("Grammar");
+  }
+  if(weaknesses.includes("confidence")){
+    focus.unshift("Speaking");
+  }
+
+  const minutes = Math.floor((hours * 60) / focus.length);
+
+  let text = `မင်္ဂလာပါ ${name || "မိတ်ဆွေ"} 👋\n\n`;
+  text += `ဒီ plan ကို မင်းရဲ့ အခြေအနေနဲ့ ကိုက်ညီအောင် ပြင်ထားပါတယ်。\n`;
+  text += `Level: ${level} | Goal: ${goal}\n\n`;
+  text += `🕒 Total: ${hours} နာရီ\n\n`;
+
+  focus.forEach(f=>{
+    text += `• ${f}: ${minutes} mins\n`;
+  });
+
+  text += `\nLearning Style: ${style}\n\n`;
+  text += `Silent Tip:\nမင်းက slow learner မဟုတ်ဘူး。\nSystem မကိုက်တာပဲ ဖြစ်ခဲ့တာ。\n— Silent Drive`;
+
+  document.getElementById("output").innerText = text;
+
+  const url = new URL(window.location);
+  url.searchParams.set("name", name);
+  url.searchParams.set("level", level);
+  url.searchParams.set("hours", hours);
+  window.history.replaceState({}, "", url);
+}
+
+function copyLink(){
+  navigator.clipboard.writeText(window.location.href);
+  alert("Link copied. Share it.");
+}
+
+
+
+let userProfile = {
+  level: "",
+  hours: "",
+  focus: ""
+};
+
+const randomPick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+function askBot(){
+  const msg = document.getElementById("userInput").value.toLowerCase();
+  let reply = "";
+
+  // Detect level
+  if(msg.match(/\ba1\b|\bbeginner\b/)) userProfile.level = "A1";
+  if(msg.match(/\ba2\b|\belementary\b/)) userProfile.level = "A2";
+  if(msg.match(/\bb1\b|\bintermediate\b/)) userProfile.level = "B1";
+  if(msg.match(/\bb2\b/)) userProfile.level = "B2";
+
+  // Detect time
+  if(msg.match(/\b1 hour\b|\b1hr\b/)) userProfile.hours = "1";
+  if(msg.match(/\b2 hour\b|\b2hr\b/)) userProfile.hours = "2";
+  if(msg.match(/\b3 hour\b|\b3hr\b/)) userProfile.hours = "3";
+
+  // Listening
+  if(msg.includes("listening")){
+    userProfile.focus = "Listening";
+    reply = randomPick([
+      "Listening တိုးတက်ချင်ရင် 🎧 Slow English → Conversation → Native Content အဆင့်လိုက်လုပ်ပါ။ Subtitle ကို အစပိုင်းမှာပဲ သုံးပါ။",
+      "Listening အတွက် repetition အရေးကြီးပါတယ်။ Audio တစ်ခုကို ၃ ကြိမ်နားထောင်ပြီး key words ကိုဖမ်းပါ။"
+    ]);
+  }
+
+  // Speaking
+  else if(msg.includes("speaking")){
+    userProfile.focus = "Speaking";
+    reply = randomPick([
+      "Speaking က practice မလုပ်ရင် မတိုးပါဘူး။ Shadowing + Daily self-talk ကို အနည်းဆုံး 10 mins လုပ်ပါ။",
+      "Grammar မပြည့်စုံလည်း OK ပါတယ်။ Fluency ကို ဦးစားပေးပြီး ပြောရဲအောင် လေ့ကျင့်ပါ။"
+    ]);
+  }
+
+  // Grammar
+  else if(msg.includes("grammar")){
+    userProfile.focus = "Grammar";
+    reply = randomPick([
+      "Grammar ကို rule ဖတ်တာထက် sentence ကို ကိုယ်တိုင်ရေးတာက ပိုထိရောက်ပါတယ်။ Tense 1 ခုကို 5 sentence လုပ်ပါ။",
+      "Grammar အားနည်းရင် mistake လုပ်ရတာကို မကြောက်ပါနဲ့။ Correction = progress ပါ။"
+    ]);
+  }
+
+  // Vocabulary
+  else if(msg.includes("vocab") || msg.includes("word")){
+    userProfile.focus = "Vocabulary";
+    reply = randomPick([
+      "Vocabulary ကို word list မမှတ်ပါနဲ့။ Sentence နဲ့မှတ်ရင် memory ပိုရှည်ပါတယ်။",
+      "တစ်နေ့ 5–10 words ပဲ လုံလောက်ပါတယ်။ Usage ကိုပါ လေ့လာပါ။"
+    ]);
+  }
+
+  // Time problem
+  else if(msg.includes("time") || msg.includes("busy") || msg.includes("hour")){
+    reply = randomPick([
+      "အချိန်နည်းရင် consistency က အရေးကြီးဆုံးပါ။ 20 mins Listening + 10 mins Speaking နဲ့စပါ။",
+      "နေ့တိုင်းနည်းနည်းလုပ်တာက တစ်နေ့ကြီးလုပ်တာထက် ပိုကောင်းပါတယ်။"
+    ]);
+  }
+
+  // Motivation
+  else if(msg.includes("motivation") || msg.includes("lazy")){
+    reply = randomPick([
+      "Motivation မရှိလည်း habit ရှိရင် ရပါတယ်။ Same time, same place နဲ့ English ကို routine လုပ်ပါ။",
+      "Perfect ဖြစ်မှစမယ် မစဉ်းစားပါနဲ့။ Start first → improve later."
+    ]);
+  }
+
+  // Default smart reply
+  else {
+    reply = `မင်းရဲ့ ${userProfile.level || "current"} level နဲ့ ${userProfile.hours || "available"} hours ကို အခြေခံပြီး 
+${userProfile.focus || "Listening + Speaking"} ကို အဓိကထားပါ။ 
+ပိုတိတိ မေးရင် ပိုကောင်းတဲ့ guide ပေးနိုင်မယ် 🙂`;
+  }
+
+  document.getElementById("botReply").innerText = "🤖 AI Bot: " + reply;
+}
+
+
+
+</script>
+
+</body>
+</html>
